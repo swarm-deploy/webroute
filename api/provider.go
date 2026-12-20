@@ -9,13 +9,13 @@ type ProviderName string
 
 const (
 	ProviderNameAgentgateway ProviderName = "agentgateway"
+	ProviderNameIngressGen   ProviderName = "ingress-gen"
 	ProviderNameNginxProxy   ProviderName = "nginx-proxy"
 	ProviderNamePomerium     ProviderName = "pomerium"
 )
 
-// Provider resolves web routes for a specific reverse proxy from env values.
+// Provider resolves web routes for a specific reverse proxy.
 type Provider interface {
-	// Resolve resolves routes from normalized environment map.
 	Resolve(ctx context.Context, service Service) ([]WebRoute, error)
 }
 
@@ -23,6 +23,8 @@ type Service interface {
 	// Environment get environment variables
 	Environment() (map[string]string, error)
 	Configs() []ServiceConfig
+	// Labels returns service labels (Compose deploy.labels), or nil if unset.
+	Labels() map[string]string
 }
 
 type ServiceConfig interface {
