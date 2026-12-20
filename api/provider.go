@@ -23,11 +23,7 @@ type Service interface {
 	// Environment get environment variables
 	Environment() (map[string]string, error)
 	Configs() []ServiceConfig
-}
-
-// LabeledService exposes optional service labels (Compose deploy.labels).
-type LabeledService interface {
-	Service
+	// Labels returns service labels (Compose deploy.labels), or nil if unset.
 	Labels() map[string]string
 }
 

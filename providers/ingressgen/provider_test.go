@@ -7,20 +7,17 @@ import (
 	"github.com/swarm-deploy/webroute/api"
 )
 
-type testService struct{}
+type testService struct {
+	labels map[string]string
+}
 
 func (testService) Environment() (map[string]string, error) { return map[string]string{}, nil }
 func (testService) Configs() []api.ServiceConfig            { return nil }
 
-type labeledService struct {
-	testService
-	labels map[string]string
-}
-
-func (s labeledService) Labels() map[string]string { return s.labels }
+func (s testService) Labels() map[string]string { return s.labels }
 
 func TestIngressGenProvider_Resolve(t *testing.T) {
-	service := labeledService{labels: map[string]string{
+	service := testService{labels: map[string]string{
 		"http.port":                   "8000",
 		"http.routes.web.url":         "https://api.example.org/web/",
 		"http.routes.web.rewrite":     "/",
@@ -53,7 +50,7 @@ func TestIngressGenProvider_Resolve(t *testing.T) {
 }
 
 func TestIngressGenProvider_RedirectWithoutPort(t *testing.T) {
-	service := labeledService{labels: map[string]string{
+	service := testService{labels: map[string]string{
 		"http.routes.old.url":      "https://*.old.example.org",
 		"http.routes.old.redirect": "https://example.org",
 	}}
@@ -68,8 +65,7 @@ func TestIngressGenProvider_RedirectWithoutPort(t *testing.T) {
 func TestIngressGenProvider_NoRoutes(t *testing.T) {
 	for _, service := range []api.Service{
 		testService{},
-		labeledService{},
-		labeledService{labels: map[string]string{"http.port": "8080", "org.group": "app"}},
+		testService{labels: map[string]string{"http.port": "8080", "org.group": "app"}},
 	} {
 		routes, err := NewIngressGenProvider().Resolve(t.Context(), service)
 		require.NoError(t, err)
@@ -85,7 +81,7 @@ func TestIngressGenProvider_InvalidLabels(t *testing.T) {
 		"unknown field": {"http.routes.web.unknown": "/"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			routes, err := NewIngressGenProvider().Resolve(t.Context(), labeledService{labels: labels})
+			routes, err := NewIngressGenProvider().Resolve(t.Context(), testService{labels: labels})
 			require.Error(t, err)
 			require.Empty(t, routes)
 		})

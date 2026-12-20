@@ -11,8 +11,8 @@ Providers:
 
 ## ingress-gen
 
-Implement `Labels() map[string]string` on your `api.Service` to expose Swarm service labels
-(`deploy.labels` in Compose). The provider skips services without this method.
+`api.Service.Labels()` returns Swarm service labels (`deploy.labels` in Compose).
+Return `nil` for services without labels.
 
 ```yaml
 deploy:

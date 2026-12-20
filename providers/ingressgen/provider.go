@@ -21,12 +21,7 @@ func NewIngressGenProvider() *IngressGenProvider {
 }
 
 func (*IngressGenProvider) Resolve(_ context.Context, service api.Service) ([]api.WebRoute, error) {
-	labeled, ok := service.(api.LabeledService)
-	if !ok {
-		return nil, nil
-	}
-
-	backend, err := httproutes.ParseLabels(labeled.Labels())
+	backend, err := httproutes.ParseLabels(service.Labels())
 	if err != nil {
 		return nil, fmt.Errorf("parse ingress-gen labels: %w", err)
 	}
