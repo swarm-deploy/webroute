@@ -9,7 +9,7 @@ import (
 
 type testService struct{}
 
-func (testService) Environment() (map[string]string, error) { return nil, nil }
+func (testService) Environment() (map[string]string, error) { return map[string]string{}, nil }
 func (testService) Configs() []api.ServiceConfig            { return nil }
 
 type labeledService struct {
