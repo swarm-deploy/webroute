@@ -10,6 +10,7 @@ type ProviderName string
 const (
 	ProviderNameAgentgateway ProviderName = "agentgateway"
 	ProviderNameIngressGen   ProviderName = "ingress-gen"
+	ProviderNameNginx        ProviderName = "nginx"
 	ProviderNameNginxProxy   ProviderName = "nginx-proxy"
 	ProviderNamePomerium     ProviderName = "pomerium"
 )
