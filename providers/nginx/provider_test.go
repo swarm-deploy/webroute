@@ -28,8 +28,8 @@ func (c config) Read(_ context.Context, w io.Writer) error {
 func TestNginxRoutes(t *testing.T) {
 	const server = `server {
  server_name app.example.org;
- location = /v1 { proxy_pass "http://pool/api/"; }
- location ^~ /assets/ { proxy_pass https://cdn:9000; }
+ location = /v1 { if ($deny) { return 403; } proxy_pass "http://pool/api/"; }
+ location ^~ /assets/ { rewrite ^/assets/old /new permanent; proxy_pass https://cdn:9000; }
  location /legacy { return 302 /; }
  location /dynamic { proxy_pass http://$backend; }
  location ~ /regex { proxy_pass http://unexpected; }
@@ -100,4 +100,29 @@ func TestServerNames(t *testing.T) {
 	require.Equal(t, "*.b.test/", got[1].From.Address)
 	require.Empty(t, got[2].From)
 	require.Equal(t, "fallback", got[2].To.Domain)
+}
+
+func TestUnreachableProxyPass(t *testing.T) {
+	for _, tc := range []struct{ name, body string }{
+		{"server redirect", "return 301 https://example.org; location / { proxy_pass http://unused; }"},
+		{"location redirect", "location / { proxy_pass http://unused; return 302 /new; }"},
+		{"rewrite redirect", "location / { rewrite ^ /new permanent; proxy_pass http://unused; }"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := NewNginxProvider().Resolve(t.Context(), testService{
+				config{"nginx.conf", "http { server { " + tc.body + " } }"},
+			})
+			require.NoError(t, err)
+			require.Empty(t, got)
+		})
+	}
+}
+
+func TestParseErrorOmitsConfigContents(t *testing.T) {
+	got, err := NewNginxProvider().Resolve(t.Context(), testService{
+		config{"nginx.conf", "http { include private-marker[; }"},
+	})
+	require.Error(t, err)
+	require.NotContains(t, err.Error(), "private-marker")
+	require.Empty(t, got)
 }

@@ -31,10 +31,13 @@ func routes(directives crossplane.Directives) []api.WebRoute {
 }
 
 func serverRoutes(server crossplane.Directives, groups map[string][]api.Address) []api.WebRoute {
+	if stopsProxying(server) {
+		return nil
+	}
 	var out []api.WebRoute
 	names := serverNames(server)
 	for _, loc := range server {
-		if loc.Directive != "location" || len(loc.Args) == 0 {
+		if loc.Directive != "location" || len(loc.Args) == 0 || stopsProxying(loc.Block) {
 			continue
 		}
 		prefix := loc.Args[len(loc.Args)-1]
@@ -52,6 +55,28 @@ func serverRoutes(server crossplane.Directives, groups map[string][]api.Address)
 		}
 	}
 	return out
+}
+
+// The rewrite phase runs before proxy_pass, regardless of directive order.
+// Conditional returns and partial rewrites still allow requests through.
+func stopsProxying(block crossplane.Directives) bool {
+	for _, d := range block {
+		if d.Directive == "return" {
+			return true
+		}
+		if d.Directive != "rewrite" || len(d.Args) < 2 {
+			continue
+		}
+		switch d.Args[0] {
+		case "^", "^/", ".*", "^.*$", "^/.*$":
+			last := d.Args[len(d.Args)-1]
+			if last == "redirect" || last == "permanent" ||
+				strings.HasPrefix(d.Args[1], "http://") || strings.HasPrefix(d.Args[1], "https://") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func serverNames(server crossplane.Directives) []string {
