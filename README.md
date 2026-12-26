@@ -9,6 +9,28 @@ Providers:
 - [nginx](https://nginx.org/)
 - [nginx-proxy](https://github.com/nginx-proxy/nginx-proxy)
 - [Pomerium](https://www.pomerium.com/)
+- [Traefik](https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/swarm/)
+
+## Traefik
+
+The provider reads HTTP router rules from Swarm service labels. For example,
+this Compose fragment produces `api.example.org/v1`.
+
+```yaml
+deploy:
+  labels:
+    traefik.http.routers.api.rule: 'Host(`api.example.org`) && PathPrefix(`/v1`)'
+    traefik.http.services.api.loadbalancer.server.port: "8080"
+```
+
+Use literal `Host` matchers with an optional `Path` or `PathPrefix`. Combine
+alternatives with `||` and group them with parentheses. Each distinct host
+and path appears once. The result omits the scheme and leaves `From.Port`
+empty because the backend port does not identify a public entrypoint.
+
+`traefik.enable=false` disables discovery for the service. A wildcard, regex,
+negation or unsupported condition skips the entire rule. Other routers on
+the service are still processed.
 
 ## ingress-gen
 

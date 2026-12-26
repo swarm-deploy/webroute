@@ -13,6 +13,7 @@ const (
 	ProviderNameNginx        ProviderName = "nginx"
 	ProviderNameNginxProxy   ProviderName = "nginx-proxy"
 	ProviderNamePomerium     ProviderName = "pomerium"
+	ProviderNameTraefik      ProviderName = "traefik"
 )
 
 // Provider resolves web routes for a specific reverse proxy.
