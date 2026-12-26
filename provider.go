@@ -7,6 +7,7 @@ import (
 	"github.com/swarm-deploy/webroute/providers/nginx"
 	"github.com/swarm-deploy/webroute/providers/nginxproxy"
 	"github.com/swarm-deploy/webroute/providers/pomerium"
+	"github.com/swarm-deploy/webroute/providers/traefik"
 )
 
 func Providers() []api.Provider {
@@ -16,5 +17,6 @@ func Providers() []api.Provider {
 		pomerium.NewPomeriumProvider(),
 		agentgateway.NewAgentgatewayProvider(),
 		ingressgen.NewIngressGenProvider(),
+		traefik.NewTraefikProvider(),
 	}
 }
